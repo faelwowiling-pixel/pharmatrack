@@ -47,7 +47,7 @@ Sistem Manajemen Stok, Penjualan, Pembelian, Harga Khusus Mitra & Piutang untuk 
 ### Opsi 1: Vercel (Gratis, Tanpa Kartu Kredit — Rekomendasi)
 1. Buka [vercel.com](https://vercel.com) dan login dengan akun GitHub.
 2. Klik **Add New → Project** → pilih repository `faelwowiling-pixel/pharmatrack`.
-3. Biarkan pengaturan default (Vercel otomatis membaca `vercel.json` dan `api/index.py`), lalu klik **Deploy**.
+3. Biarkan pengaturan default (Vercel otomatis membaca `vercel.json` dan `app/main.py`), lalu klik **Deploy**.
 4. Tidak perlu kartu kredit atau env variable tambahan — dalam ~1 menit web langsung live di domain `.vercel.app`.
 
 ### Opsi 2: Render (menggunakan `render.yaml`)
