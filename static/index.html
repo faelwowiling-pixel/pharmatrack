@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaTrack — Manajemen Stok, Penjualan & Piutang Obat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css?v=4" />
+</head>
+<body class="text-slate-900 antialiased">
+  <div id="app-shell" class="min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Left Sleek Dark Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#0c1629] text-slate-300 border-r border-slate-800/80 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <!-- Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+        <a href="#dashboard" class="flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white flex items-center justify-center shadow-lg shadow-teal-500/25 ring-1 ring-white/20">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-white leading-tight tracking-tight text-[15px]">PharmaTrack</div>
+            <div class="text-[11px] text-teal-300/80 font-medium">Smart Pharmacy ERP</div>
+          </div>
+        </a>
+        <button class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10" onclick="toggleSidebar(false)">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 py-5 overflow-y-auto space-y-5">
+        <div class="space-y-1">
+          <div class="px-6 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Operasional</div>
+          <a href="#dashboard" data-route="dashboard" class="nav-item flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] font-medium">
+            <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Dashboard Overview</span>
+          </a>
+          <a href="#pos" data-route="pos" class="nav-item flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] font-medium">
+            <i data-lucide="shopping-cart" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Kasir &amp; Penjualan</span>
+          </a>
+          <a href="#medicines" data-route="medicines" class="nav-item flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] font-medium">
+            <i data-lucide="pill" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Master &amp; Stok Obat</span>
+          </a>
+          <a href="#purchases" data-route="purchases" class="nav-item flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] font-medium">
+            <i data-lucide="package-plus" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Pembelian Obat</span>
+          </a>
+        </div>
+
+        <div class="space-y-1">
+          <div class="px-6 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Mitra &amp; Laporan</div>
+          <a href="#partners" data-route="partners" class="nav-item flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] font-medium">
+            <i data-lucide="building-2" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Dokter / Apotek &amp; Piutang</span>
+          </a>
+          <a href="#reports" data-route="reports" class="nav-item flex items-center gap-3 px-3.5 py-2.5 text-[13.5px] font-medium">
+            <i data-lucide="file-bar-chart" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Laporan, Rekap &amp; Cetak</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Footer -->
+      <div class="p-4 border-t border-slate-800/80">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+          <div class="relative shrink-0">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-teal-500/30 to-emerald-500/30 border border-teal-400/30 text-teal-200 flex items-center justify-center font-bold text-xs">
+              PT
+            </div>
+            <span class="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 ring-2 ring-[#0c1629]"></span>
+            </span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">Apotek &amp; PBF PharmaTrack</div>
+            <div class="text-[11px] text-emerald-300/90 font-medium">Live &bull; SQLite DB</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div id="main-wrapper" class="flex-1 flex flex-col min-w-0">
+      <!-- Glassmorphic Sticky Topbar -->
+      <header id="topbar" class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 shadow-sm" onclick="toggleSidebar(true)">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div id="page-icon-wrap" class="hidden sm:flex w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 text-teal-600 items-center justify-center shrink-0">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-[17px] font-bold text-slate-900 tracking-tight truncate">Dashboard Overview</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block truncate">Ringkasan operasional stok, penjualan, pembelian, dan piutang mitra</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/70 text-slate-600 text-xs font-semibold">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-teal-600"></i>
+            <span id="today-date-label"></span>
+          </div>
+          <a href="#pos" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white text-xs font-semibold shadow-md shadow-teal-600/20 transition-all active:scale-[0.98]">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Transaksi Baru</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page View Container -->
+      <main id="page-content" class="flex-1 p-4 lg:p-7 max-w-[1460px] w-full mx-auto">
+        <!-- Rendered dynamically -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Root -->
+  <div id="modal-root" onclick="if (event.target === this) closeModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div id="modal-header" class="px-6 py-4 bg-slate-50/70 border-b border-slate-200/80 flex items-center justify-between no-print">
+        <h3 id="modal-title" class="font-bold text-slate-900 text-base tracking-tight">Modal</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors" title="Tutup (Esc)">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-sm"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/utils.js?v=4"></script>
+  <script src="/static/js/pages/dashboard.js?v=4"></script>
+  <script src="/static/js/pages/medicines.js?v=6"></script>
+  <script src="/static/js/pages/pos.js?v=7"></script>
+  <script src="/static/js/pages/purchases.js?v=6"></script>
+  <script src="/static/js/pages/partners.js?v=7"></script>
+  <script src="/static/js/pages/reports.js"></script>
+  <script src="/static/js/app.js?v=4"></script>
+</body>
+</html>
