@@ -44,17 +44,23 @@ Sistem Manajemen Stok, Penjualan, Pembelian, Harga Khusus Mitra & Piutang untuk 
 
 > Catatan: GitHub Pages hanya mendukung situs statis sehingga tidak bisa menjalankan backend Python FastAPI. Gunakan **Render** atau **Railway** agar seluruh fitur (API & database) berjalan penuh.
 
-### Opsi 1: Render (menggunakan `render.yaml`)
+### Opsi 1: Vercel (Gratis, Tanpa Kartu Kredit — Rekomendasi)
+1. Buka [vercel.com](https://vercel.com) dan login dengan akun GitHub.
+2. Klik **Add New → Project** → pilih repository `faelwowiling-pixel/pharmatrack`.
+3. Biarkan pengaturan default (Vercel otomatis membaca `vercel.json` dan `api/index.py`), lalu klik **Deploy**.
+4. Tidak perlu kartu kredit atau env variable tambahan — dalam ~1 menit web langsung live di domain `.vercel.app`.
+
+### Opsi 2: Render (menggunakan `render.yaml`)
 1. Buka [render.com](https://render.com) dan login dengan akun GitHub.
 2. Klik **New + → Blueprint** (atau **Web Service**), lalu pilih repository `faelwowiling-pixel/pharmatrack`.
 3. Render otomatis membaca `render.yaml` (`buildCommand: pip install -r requirements.txt`, `startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
 4. Klik **Apply / Deploy** dan tunggu hingga live.
 
-### Opsi 2: Railway (menggunakan `Procfile`)
+### Opsi 3: Railway (menggunakan `Procfile`)
 1. Buka [railway.app](https://railway.app) dan login dengan akun GitHub.
 2. Klik **New Project → Deploy from GitHub repo** dan pilih `faelwowiling-pixel/pharmatrack`.
 3. Railway otomatis menjalankan `Procfile` (`uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`).
 
 ## Catatan Lingkungan Produksi
-- Aplikasi mendukung env variable `DATABASE_URL` (default menggunakan SQLite lokal `pharmatrack.db`).
-- Pada hosting gratis dengan *ephemeral filesystem* (mis. Render Free), data SQLite akan kembali ke data seed awal setiap kali service di-restart. Untuk persistensi jangka panjang, hubungkan Persistent Disk atau database PostgreSQL melalui `DATABASE_URL`.
+- Aplikasi mendukung env variable `DATABASE_URL` (default menggunakan SQLite lokal `pharmatrack.db`; di Vercel otomatis memakai `/tmp/pharmatrack.db`).
+- Pada hosting gratis dengan *ephemeral filesystem* (seperti Vercel `/tmp` atau Render Free), data SQLite akan kembali ke data seed awal saat cold start / restart. Untuk persistensi jangka panjang, hubungkan database PostgreSQL melalui `DATABASE_URL`.

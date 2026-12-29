@@ -1,15 +1,16 @@
 from datetime import date, datetime, timedelta
 from pathlib import Path
 import re
+import threading
 from typing import Optional
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
-from app.database import Base, SessionLocal, engine, get_db
+from app.database import Base, DATABASE_URL, DB_PATH, SessionLocal, engine, get_db
 from app.models import (
     InstallmentPayment,
     Medicine,
@@ -57,15 +58,37 @@ app.add_middleware(
 )
 
 
+_db_init_lock = threading.Lock()
+_db_initialized = False
+
+
+def ensure_db_initialized():
+    """Thread-safe, idempotent DB init & seeding (supports serverless cold starts)."""
+    global _db_initialized
+    if _db_initialized and (not DATABASE_URL.startswith("sqlite") or DB_PATH.exists()):
+        return
+    with _db_init_lock:
+        if _db_initialized and (not DATABASE_URL.startswith("sqlite") or DB_PATH.exists()):
+            return
+        Base.metadata.create_all(bind=engine)
+        db = SessionLocal()
+        try:
+            seed_database(db, force=False)
+        finally:
+            db.close()
+        _db_initialized = True
+
+
 @app.on_event("startup")
 def on_startup():
     """Initialize database tables and seed realistic Indonesian data if empty."""
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        seed_database(db, force=False)
-    finally:
-        db.close()
+    ensure_db_initialized()
+
+
+@app.middleware("http")
+async def init_db_middleware(request: Request, call_next):
+    ensure_db_initialized()
+    return await call_next(request)
 
 
 def compute_medicine_meta(med: Medicine) -> dict:

@@ -4,7 +4,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "pharmatrack.db"
+DB_PATH = Path("/tmp/pharmatrack.db") if os.getenv("VERCEL") else BASE_DIR / "pharmatrack.db"
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}")
 
 if DATABASE_URL.startswith("sqlite"):
